@@ -47,4 +47,4 @@ $env:PYTHONUTF8='1'
 git status --short
 ```
 
-Chưa commit/push/tag trong phiên làm P2. P1 phụ trách các mốc Git. Chưa tạo nhật ký mở box, phiếu lỗi hoặc báo cáo P3.
+Phần P2 được bàn giao qua nhánh riêng và pull request vào main. P1 phụ trách các mốc tag khóa/nộp bài. Chưa tạo nhật ký mở box, phiếu lỗi hoặc báo cáo P3.
