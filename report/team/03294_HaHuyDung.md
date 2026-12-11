@@ -16,7 +16,7 @@ Nhật ký: `audit_log.csv`, `fix_log.csv`, theo dõi ngân sách 40 lượt, b�
 
 Ngân sách: tổng `opened=Y` là 22/40 (lo1 5, lo2 3, lo3 2, lo4 5, lo5 2, lo6 5); không vượt nên không bị trừ.
 
-Một điều tôi đổi hoặc vẫn còn phân vân sau khi tự đối chiếu: [P3 tự điền]
+Một điều tôi đổi hoặc vẫn còn phân vân sau khi tự đối chiếu: tôi còn phân vân với quyết định Release lo4. QC lo4 có E2 `chinh` 3/10 (s02f06 p28, s03f52 p4, s03f52 p25, đáy lơ lửng 0,80–0,88 m), đúng bằng ngưỡng 30% chứ không vượt; chỉ thêm một box `chinh` là lô chuyển sang Rework. Phép ×1,16 có `keep_base` nên không chữa được đáy nổi, còn luật E2 thì nhiễu (khoảng 27% box bị gắn cờ ngay ở lô sạch). Nếu làm lại, tôi sẽ rút thêm box QC cho lo4 trước khi chốt. Về nhật ký: `fix_log.csv` vẫn giữ hai dòng bản thử đã bị thay (lo4 ×1,15; lo6 dz −0,50 chỉ Car) với cột `rechecked` để trống. Đáng lẽ tôi phải ghi rõ "đã thay bằng dòng sau" ở các dòng đó; vì tệp đã khóa ở `lock-d25` nên tôi ghi chú tại đây: bản cuối là lo4 ×1,16 và lo6 dz −0,45 cho mọi class.
 
 ## Exit ticket
 1. Lỗi cả lô làm lệch trung vị của cả class so với lô khác; lỗi một box chỉ là ngoại lệ. Ví dụ lo6 `L-Z`: đáy Car −1,23 m so với mốc −1,74 m (n=128), E2 71% so với 27% ở lô khác; còn box ma ở lo5 chỉ là một box, lô vẫn không có cờ.
