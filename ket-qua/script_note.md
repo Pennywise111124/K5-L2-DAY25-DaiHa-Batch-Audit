@@ -1,59 +1,56 @@
-# Ghi chú script · Nhóm DaiHa · P2
+# Ghi chú script · Nhóm DaiHa · P2 (P1 cập nhật 15:10 khi P2 bận, đã báo LC)
 
 ## 1. Quy tắc và ngưỡng
 
-Chạy trên đủ 6 lô; lọc tâm box trong bán kính 50 m, giữ nguyên `p<n>` theo vị trí trong frame gốc. Đối chiếu với trung vị thống kê của các lô còn lại cùng class; cần ít nhất 3 lô đối chiếu đủ mẫu. Không dùng số box gộp của lô khác để áp đảo một lô ít box.
+Chạy trên đủ 6 lô, chỉ lấy box có tâm trong bán kính 50 m, giữ `p<n>` theo vị trí trong frame gốc. Mỗi lô so với trung vị của các lô còn lại cùng class, cần ít nhất 3 lô đối chiếu đủ mẫu. Chỉ bật cờ khi class có n ≥ 15.
 
-| Quy tắc | Điều kiện cảnh báo | Số mẫu dùng |
+| Quy tắc | Class | Điều kiện cảnh báo |
 |---|---|---|
-| L-Z / base | Car: đáy trung vị lệch REF_BASE −1,74 m >0,25 m và lệch lô khác >0,20 m | ≥15 Car |
-| L-Z / ground | Car: trung vị (đáy − ground) lệch 0 >0,25 m và lệch lô khác >0,20 m | ≥15 Car có ground hợp lệ |
-| L-SIZE | Car: cạnh trung vị lệch lô khác >8%, hoặc tỷ lệ trong Bảng 4.3 thấp hơn >25 điểm phần trăm | ≥15 Car |
-| L-XY | Car: trung vị offset điểm trong box theo x/y lệch lô khác >0,25 m và ≥70% offset cùng chiều lệch | ≥15 Car có ≥5 điểm trong box |
-| L-YAW | Car/Cyclist: tỷ lệ lệch yaw >135° so với Car gần nhất trong 8 m cao hơn lô khác ≥30 điểm phần trăm | ≥15 box có Car lân cận |
-| Box flags | E2: đáy cách ground >0,30 m; E3: ngoài Bảng 4.3 đã nới 15%; E6: <5 điểm | Chỉ báo cáo, không tự kết luận lỗi cả lô |
+| `batch_rule_base` · L-Z | Car | Đáy trung vị lệch −1,74 m > 0,25 m **và** lệch lô khác > 0,20 m |
+| `batch_rule_ground` · L-Z | Car, Cyclist | Trung vị (đáy − mặt đất quanh box) > 0,25 m **và** lệch lô khác > 0,20 m. Cyclist chỉ dùng quy tắc này vì đáy tuyệt đối của Cyclist đổi theo cảnh (lề, làn xe đạp). |
+| `batch_rule_size` · L-SIZE | Car | Một cạnh trung vị lệch lô khác > 8%, hoặc tỉ lệ trong Bảng 4.3 thấp hơn > 25 điểm % |
+| `batch_rule_xy` · L-XY | Car | Trung vị (tâm điểm trong box − tâm box) theo x/y lệch lô khác > 0,25 m, ≥ 70% box cùng chiều |
+| `batch_rule_xy_shift` · L-XY (mới) | Car, Cyclist | Dò một phép dịch chung (dx, dy) trong ±0,6 m (lưới 0,1 m rồi 0,025 m) làm số điểm LiDAR trung bình trong box lớn nhất. Cờ khi \|dịch\| ≥ 0,25 m, số điểm tăng ≥ 30% và \|dịch\| lớn hơn lô khác ≥ 0,2 m. `evidence` ghi luôn `suggested_fix`. |
+| `batch_rule_yaw` · L-YAW | Car, Cyclist | Tỉ lệ lệch yaw > 135° so với Car gần nhất trong 8 m cao hơn lô khác ≥ 30 điểm % |
+| `batch_rule_box_flags` | mọi class | Chỉ báo tỉ lệ E2/E3/E6, không tự kết luận |
 
-Ground dùng percentile 5 ở vành quanh footprint; vành thưa trả None và bị loại khỏi mẫu ground. Offset dùng trung vị tọa độ các điểm trong box. Có xuất offset xuyên tâm/ngang và số điểm trung vị để xem thiên lệch mặt nhìn thấy của LiDAR. So sánh XY chính vẫn theo x/y như giả thuyết; không tự thay ngưỡng. Tỷ lệ cùng chiều dùng dấu offset thô theo trục có chênh lệch, chưa hiệu chỉnh theo vị trí/vật che khuất.
+Vì sao thêm `batch_rule_xy_shift`: tâm các điểm trong box luôn lệch về phía cảm biến (chỉ thấy mặt gần của vật), nên cách so tâm điểm của `batch_rule_xy` bị nhiễu theo cảnh và bỏ sót lo1. Cách dò dịch so trực tiếp box với đám điểm: lô sạch đạt cực đại ở (0, 0), lô bị dịch đạt cực đại ở đúng độ dịch. Đã kiểm bằng test dữ liệu giả (`tests/test_batch_checks.py::ShiftRule`) và trên 6 lô thật: lo2, lo3, lo5, lo6 cho \|dịch\| ≤ 0,18 m, số điểm tăng ≤ 8%.
 
-Mỗi rule có `n_<class>`, số mẫu hợp lệ riêng, thống kê và giá trị đối chiếu trong evidence. Một lô có nhiều dòng rule, kể cả dòng không bật cờ. Khi tổng hợp phải nhóm theo lot, lấy hợp các dòng `flag=true`; L-NONE của một rule không phủ định cảnh báo rule khác. Hai rule base/ground cùng bật trên lo6 là một loại lỗi L-Z, không phải hai lỗi khác nhau.
+Một lô có nhiều dòng rule. Khi tổng hợp, nhóm theo lô và lấy hợp các dòng `flag=true`; L-NONE của một rule không phủ định rule khác.
 
-## 2. Kết quả chạy dữ liệu gốc
+## 2. Kết quả trên pre-label gốc (`batch_report.json`)
 
-| Lô | Cờ script | Bằng chứng Car |
+| Lô | Cờ | Bằng chứng chính |
 |---|---|---|
-| lo1 | Không có cờ cả lô | n=141; đáy −1,6269 m |
-| lo2 | L-SIZE, cần xác minh | n=61; dài 4,3863 m so với 4,0191 m, +9,14%; 50,82% box trong Bảng 4.3 |
-| lo3 | Không có cờ cả lô | n=138; đáy −1,71925 m |
-| lo4 | L-SIZE | n=135; dài/rộng/cao 3,5398/1,4863/1,2741 m; thấp hơn lô khác 12,34%/14,42%/14,81%; 0% trong Bảng 4.3 so với 57,45% |
-| lo5 | Không có cờ cả lô | n=123; đáy khoảng −1,62 m |
-| lo6 | L-Z | n=128; đáy −1,2297 m so với tham chiếu −1,74 m và lô khác −1,69885 m; 117 mẫu ground, lệch ground trung vị +0,51785 m |
+| lo1 | **L-XY** (Car, Cyclist) | Dịch tốt nhất Car dx −0,375, dy +0,325 m (0,50 m), điểm/box 178 → 258 (×1,45); Cyclist dx −0,40, dy +0,35 m, ×1,73. Lô khác: ×1,00–1,08. |
+| lo2 | L-SIZE (Car), **nghi nhầm** | Dài +9,1%, rộng +5,7%, cao +4,3% so với lô khác (n=61); 50,8% trong Bảng 4.3 so với 57,4%. Chỉ chiều dài vượt ngưỡng 8%. |
+| lo3 | Không | — |
+| lo4 | **L-SIZE** (Car) | Dài/rộng/cao 3,54/1,49/1,27 m, nhỏ hơn lô khác 12,3%/14,4%/14,8%; 0% trong Bảng 4.3 so với 57,4% (n=135). Cyclist lo4 bình thường. |
+| lo5 | Không | — |
+| lo6 | **L-Z** (Car, Cyclist) | Đáy Car −1,230 m so với lô khác −1,699 m (+0,47 m); đáy − mặt đất Car +0,52 m (lô khác 0,08), Cyclist +0,56 m (lô khác 0,12). Pedestrian +0,87 m (n=5, chỉ tham khảo). |
 
-516 dòng cờ từng box trong `flags.csv` là số cặp box–mã, không phải 516 box khác nhau. Bảng lô × class × khoảng cách đã xuất ở `p2_flags_summary.md` cho P3.
+`flags.csv` có 516 cặp box–mã (không phải 516 box). Bảng lô × class × khoảng cách ở `p2_flags_summary.md`.
 
 ## 3. Cảnh báo nhầm và chỗ bỏ sót
 
-- Chưa có xác nhận CVAT nên chưa biết cảnh báo nào đúng/nhầm. lo2 là ứng viên cảnh báo nhầm: chiều dài trung vị 4,3863 m vẫn trong Bảng 4.3, nhưng nhỉnh hơn nhóm xe ở lô khác hơn ngưỡng 8%. Không tự sửa lo2 theo cờ này.
-- E6 có thể do xa, che khuất hoặc box sai vị trí/kích thước; không đồng nghĩa box ma. E2 có thể chịu ảnh hưởng địa hình ở vành ground. E3 từng box dùng biên nới 15%, trong khi tỷ lệ kích thước cả lô dùng bảng gốc.
-- XY có thiên lệch về cảm biến và phụ thuộc những điểm còn lọt vào box; box dịch quá xa không còn điểm sẽ bị loại. Phải kiểm top view/camera để bù, không lấy offset một box làm tham số cả lô.
-- Yaw ngược 180° giữ nguyên footprint, không thể xác nhận bằng đám điểm. So xe lân cận dễ nhầm khi khác làn/ngược chiều; bắt buộc xem camera ít nhất 2 box. Không có cờ yaw không chứng minh yaw đúng.
-- Script không bắt được vật thật bị bỏ sót (E5), và không tự phân biệt lỗi model với quy trình/cảm biến. Pedestrian/Truck/Bus không dùng kết luận lỗi cả lô theo kế hoạch này.
-- Cờ chỉ là đầu vào kiểm tra: cần ≥2/3 box cùng lỗi mới chốt sửa; ít bằng chứng thì chuyển cho P1 xem xét Hold. P1 duyệt ngưỡng và ghi thay đổi kế hoạch nếu cần.
+- **lo2 L-SIZE có thể là cảnh báo nhầm:** chỉ chiều dài vượt ngưỡng (+9,1% so với 8%), các cạnh khác dưới 6%, trung vị vẫn trong Bảng 4.3. lo2 là lô duy nhất có Truck/Bus, có thể là cảnh có nhiều xe lớn. Cần mở box; không rõ thì Hold, không sửa.
+- **lo4 bị `batch_rule_xy_shift` gần bật cờ nhầm:** box co nhỏ tự "trượt" về phần dày điểm (dịch 0,39 m) nhưng số điểm chỉ tăng ×1,21 < 1,30 nên không bật. Ngưỡng tăng điểm là thứ chặn cảnh báo nhầm này.
+- **lo1 Cyclist L-Z sau khi sửa XY là cảnh báo nhầm biên:** sau khi dịch, đáy − mặt đất của Cyclist lo1 là +0,31 m, lệch lô khác +0,21 m (ngưỡng 0,20). Nhưng phân bố rất rộng (p25 −0,05, p75 +0,57) chứ không dịch đều như lo6, và đỉnh đám điểm cao hơn đỉnh box +0,21 m (lô khác −0,19 đến −0,01). Box bị nâng thật thì đỉnh box phải cao hơn đỉnh điểm, nên đây không giống L-Z. lo4 Cyclist cũng có +0,21 m. Cần xem view bên 1–2 Cyclist lo1 ở vòng 3.
+- `batch_rule_base` không dùng cho Cyclist: lo1 và lo4 có đáy Cyclist −1,18/−1,14 m so với −1,56 m tham chiếu nhưng đáy − mặt đất chỉ +0,21 m, nên lệch chủ yếu do cảnh.
+- E6 có thể do xa hoặc bị che, không đồng nghĩa box ma. E2 chịu ảnh hưởng địa hình ở vành mặt đất.
+- **Không bắt được:** yaw ngược 180° (khung box vẫn khớp đám điểm; so với xe lân cận nhiễu vì xe ngược chiều, tỉ lệ 13–41% ở mọi lô). Phải xem camera ít nhất 2 box. Script cũng không bắt vật bị bỏ sót (E5) và không phân biệt nguyên nhân model/quy trình/cảm biến.
+- Pedestrian (5–14 box/lô), Truck, Bus không dùng để kết luận lỗi cả lô.
 
-## 4. Thử sửa để kiểm quy tắc AI hỗ trợ
+## 4. Thử sửa (bản nháp trong `local/thu/`, chưa chốt)
 
-Đã thử riêng Car trong `local/`, chưa chốt bản sửa chính thức:
-
-| Lô | Tham số thử | Chỉ số trước → sau |
+| Lô | Lệnh `fix_lot.py` | Trước → sau |
 |---|---|---|
-| lo4 | scale l/w/h =1,15; keep-base | Tỷ lệ trong Bảng 4.3: 0% → 45,19%; hết cờ L-SIZE; giữ đáy |
-| lo6 | dz=−0,50 m | Đáy −1,2297 → −1,7297 m; lệch ground +0,51785 → +0,01785 m; hết cờ L-Z |
+| lo1 | `--dx -0.375 --dy 0.325` (mọi class) | Dịch tốt nhất Car 0,50 → 0,00 m; Cyclist 0,53 → 0,04 m. Hết cờ L-XY. |
+| lo4 | `--class Car --scale-l 1.16 --scale-w 1.16 --scale-h 1.16 --keep-base` | Lệch so với lô khác −12,3/−14,4/−14,8% → +1,5/−0,7/−1,2%; trong Bảng 4.3 0% → 52,6%. Hết cờ L-SIZE. |
+| lo6 | `--dz -0.45` (mọi class) | Đáy − mặt đất Car 0,52 → 0,07 m, Cyclist 0,56 → 0,11 m. Hết cờ L-Z. |
 
-Tổng cặp box–mã 516 →410 ở bản thử. Cờ lo2 vẫn còn. Đây là kiểm tra số học, chưa phải bằng chứng box khớp vật thật. Các class khác vẫn giữ gốc; không suy rộng tham số Car cho Cyclist/Pedestrian khi chưa kiểm tra.
+Cách chọn tham số: lo1 lấy phép dịch dò chung trên mọi box của lô. lo4 lấy trung bình 3 tỉ lệ (lô khác ÷ lo4) = 1,141/1,169/1,174 → 1,16. lo6 lấy trung bình lệch so với lô khác của đáy Car (+0,47) và đáy − mặt đất Car/Cyclist (+0,44/+0,44) → 0,45. P2 ban đầu thử dz −0,50 chỉ cho Car: đổi sang −0,45 cho mọi class vì Cyclist cũng lệch.
 
-Quy tắc do AI hỗ trợ được kiểm bằng test dữ liệu giả: lô sạch, lệch chung mọi lô, từng lỗi riêng, thiếu mẫu/thiếu ground/thiếu peer, yaw vòng 0–360°, và giữ đáy/metadata khi sửa. Cần người kiểm lại các box trong CVAT và ghi bằng chứng thực tế trước khi P1 duyệt. Chưa mở box bằng công cụ trong phiên này.
+Tổng cặp box–mã 516 → 394 ở bản thử. Còn cờ lo2 L-SIZE (chưa sửa, chờ mở box) và cờ biên lo1 Cyclist L-Z (xem mục 3). Đây là kiểm tra số học; chỉ chép sang `ket-qua/lo<n>_fixed.json` sau khi vòng 2 mở box xác nhận ≥ 2/3.
 
-## 5. Phần còn phụ thuộc thao tác nhóm
-
-Chưa có `_fixed.json` chính thức trong `ket-qua/` và chưa xuất `batch_report_sau_sua.json` chính thức: phải xác nhận CVAT, chốt phạm vi class, ghi phép sửa, rồi chạy lại. Không dùng báo cáo thử trong `local/` thay báo cáo sau sửa đã xác minh.
-
-Lệnh Windows và cách bàn giao nằm trong `p2_huong_dan.md`. P3 và quyết định Release/Hold/Rework chưa thực hiện.
+Quy tắc mới có AI hỗ trợ. Nhóm đã kiểm lại bằng: 4 test dữ liệu giả cho `xy_shift`, toàn bộ 67 test chạy qua, và đối chiếu kết quả trên 4 lô không bị dịch (cực đại tại ≤ 0,18 m).

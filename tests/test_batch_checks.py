@@ -81,3 +81,32 @@ class BatchRules(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class ShiftRule(unittest.TestCase):
+    """L-XY by grid search: one lot shifted, peers centred (synthetic statistics)."""
+
+    def ctx(self, **changes):
+        row = dict(n=40, base=-1.74, ground=0.05, ground_n=40, l=4.0, w=1.75, h=1.5, inside=0.6,
+                   xy_n=40, yaw_n=0, shift_dx=0.0, shift_dy=0.025, shift_m=0.025, shift_gain=1.0)
+        peers = {f"lo{i}": {"Car": dict(row)} for i in range(1, 7)}
+        peers["lo1"]["Car"].update(changes)
+        return SimpleNamespace(name="lo1", stats=peers["lo1"], all_stats=peers)
+
+    def test_clean_lot_does_not_flag(self):
+        self.assertFalse(b.assess(self.ctx(), "xy_shift")["flag"])
+
+    def test_shifted_lot_flags_with_fix(self):
+        result = b.assess(self.ctx(shift_dx=-0.375, shift_dy=0.325, shift_m=0.496, shift_gain=1.45), "xy_shift")
+        self.assertTrue(result["flag"])
+        self.assertEqual(result["type"], "L-XY")
+        fix = result["evidence"]["car"]["comparison"]["suggested_fix"]
+        self.assertEqual((fix["dx"], fix["dy"]), (-0.375, 0.325))
+
+    def test_small_gain_does_not_flag(self):
+        # Shrunk boxes (lo4) also move toward dense points, but gain only ~1.2.
+        self.assertFalse(b.assess(self.ctx(shift_dx=-0.375, shift_dy=-0.1, shift_m=0.388, shift_gain=1.21),
+                                  "xy_shift")["flag"])
+
+    def test_too_few_boxes_do_not_flag(self):
+        self.assertFalse(b.assess(self.ctx(n=14, shift_m=0.5, shift_gain=1.6), "xy_shift")["flag"])
