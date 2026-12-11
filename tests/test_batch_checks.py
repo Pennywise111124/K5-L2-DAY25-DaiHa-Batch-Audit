@@ -48,6 +48,16 @@ class BatchRules(unittest.TestCase):
         ctx.all_stats = {"lo1": ctx.stats}
         self.assertFalse(b.assess(ctx, "base")["flag"])
 
+    def test_ground_detects_cyclist_with_its_own_valid_sample(self):
+        ctx = self.ctx()
+        for stats in ctx.all_stats.values():
+            stats["Cyclist"] = dict(stats["Car"], base=-1.56, ground=0.06)
+        ctx.stats["Cyclist"].update(base=-0.89, ground=0.55)
+        result = b.assess(ctx, "ground")
+        self.assertEqual(result["evidence"]["flagged_classes"], ["Cyclist"])
+        ctx.stats["Cyclist"]["ground_n"] = 14
+        self.assertFalse(b.assess(ctx, "ground")["flag"])
+
     def test_yaw_wrap_and_class_specific_denominator(self):
         import numpy as np
         car = dict(frame="s01f00", label="Car", x=10, y=0, z=-0.99,

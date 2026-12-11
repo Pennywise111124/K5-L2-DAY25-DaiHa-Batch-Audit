@@ -1,0 +1,10 @@
+lot,frame,box_id,class,pass,reviewer,opened,code,level,scope,fixed,note
+lo4,s05f09,p1,Car,2,P2,Y,,,,N,CVAT task68 job79 shape147 pp_id949; Side view diem rat thua/toi; chua du bang chung xac nhan L-SIZE; can nguoi kiem lai
+lo4,s04f07,p22,Car,2,P2,Y,,,,N,CVAT task68 job79 shape124 pp_id823; Top/Side co diem ngoai canh box; nghi kich thuoc thieu nhung can nguoi xac nhan; chua chot loi ca lo
+lo4,s03f52,p27,Car,2,P2,Y,,,,N,"CVAT task68 job79 shape87 pp_id188; Top phong lon co cum diem vuot canh box; kich thuoc 2.855/1.400/1.176 m; nghi E3, cho nguoi kiem lai truoc chot"
+lo6,s01f43,p33,Car,2,P2,Y,,,,N,CVAT task69 job80 shape33 pp_id439; Side phong lon co cum diem tiep xuong duoi day box; nghi E2; so lieu script day-ground +1.146m; chua chot tham so
+lo6,s05f41,p5,Car,2,P2,Y,,,,N,"CVAT task69 job80 shape170 pp_id311; Side co diem duoi canh day, cum diem thap hon box; nghi E2; script day-ground +1.515m; chua chot"
+lo6,s03f57,p5,Car,2,P2,Y,,,,N,"CVAT task69 job80 shape111 pp_id615; da doi chieu Side; diem thua/toi, nghieng ve nghi E2 nhung can nguoi kiem lai; script day-ground +1.138m"
+lo2,s05f28,p4,Car,2,P2,Y,,,,N,CVAT task70 job81 shape115; pp_id rong theo du lieu goc; LWH 4.778/2.070/2.237m; Top/Side/Front khong du co so ket luan phep scale chung; can nguoi kiem lai
+lo2,s01f44,p21,Car,2,P2,Y,,,,N,"CVAT task70 job81 shape45; Top/Side/Front cum diem lech ve mot mat, phan box trong; chua phan biet thieu diem do che khuat voi box lon; chua xac nhan scale chung"
+lo2,s04f12,p19,Car,2,P2,Y,,,,N,CVAT task70 job81 shape108; LWH 4.911/2.368/2.004m; cum diem nhin thay nam chu yeu trong box; chua xac nhan loi scale chung; giu nguyen cho nguoi kiem lai

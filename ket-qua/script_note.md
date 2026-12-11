@@ -54,3 +54,14 @@ Cách chọn tham số: lo1 lấy phép dịch dò chung trên mọi box của l
 Tổng cặp box–mã 516 → 394 ở bản thử. Còn cờ lo2 L-SIZE (chưa sửa, chờ mở box) và cờ biên lo1 Cyclist L-Z (xem mục 3). Đây là kiểm tra số học; chỉ chép sang `ket-qua/lo<n>_fixed.json` sau khi vòng 2 mở box xác nhận ≥ 2/3.
 
 Quy tắc mới có AI hỗ trợ. Nhóm đã kiểm lại bằng: 4 test dữ liệu giả cho `xy_shift`, toàn bộ 67 test chạy qua, và đối chiếu kết quả trên 4 lô không bị dịch (cực đại tại ≤ 0,18 m).
+
+
+## Bàn giao P2/P3 vòng 1 — cập nhật hiện tại
+
+Giữ toàn bộ luật XY mới và số liệu lo1 của P1 trên main. Phiếu cá nhân đã ghi lo3/lo4 (P2), lo5 (kiêm P3). Chỉ đọc báo cáo ở vòng 1; chưa mở thêm box. Nhật ký cũ có 9 lượt của công cụ; số lượt người dùng mở lại chưa được cung cấp.
+
+Đã chuẩn bị lại lo4 Car ×1,16 keep-base (135 box) và lo6 mọi class dz=−0,45 m (192 box) trong ket-qua từ prelabel gốc. Bản cũ ×1,15 / chỉ Car −0,50 m đã bị thay thế; lịch sử vẫn còn trong fix_log và local/previous_p2_fix. Đây chưa phải bản đã qua pass 3: rechecked trống, chưa xác minh 2 box khác/lô hoặc QC.
+
+Báo cáo sau sửa đang dùng các file hiện có trong ket-qua, không có bản sửa lo1: lo1 vẫn L-XY, lo2 vẫn L-SIZE; lo4 và lo6 hết cờ. Số cặp box–mã 516 →403. Lo4 trong Bảng 4.3 0% →52,59%; lo6 ground Car +0,518 →+0,068 m, Cyclist +0,555 →+0,105 m. Số 394 và thử sửa lo1 trong mục 4 ở trên là thử nghiệm P1, không phải trạng thái các file _fixed hiện tại.
+
+Task CVAT gốc giữ nguyên nhãn gốc. Chưa nhận tệp nhật ký đính kèm mới trong tin phân công, nên giữ audit_log và lịch sử fix_log thực tế; không thay bằng mẫu trống. Chưa thực hiện báo cáo model/tickets P3 trong phần vòng 1 này.
