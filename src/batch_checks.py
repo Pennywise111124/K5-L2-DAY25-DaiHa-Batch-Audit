@@ -38,6 +38,7 @@ SIZES = {
 REF_BASE = {"Car": -1.74, "Truck": -1.65, "Bus": -1.73, "Cyclist": -1.56, "Pedestrian": -1.46}
 LOT_TYPES = ("L-YAW", "L-SIZE", "L-Z", "L-XY", "L-OTHER", "L-NONE")
 MAX_RANGE = 50.0
+MIN_BOXES = 15
 
 
 class LotContext:
@@ -108,23 +109,140 @@ def rule_points(box, ctx):
 
 # ---- Lot rules. Each returns {"flag", "type", "evidence"}. ----
 
-def batch_rule_base(lot, ctx):
-    """Example: median box base per class against REF_BASE. Threshold 0.25 m is a placeholder."""
-    evidence, flag = {}, False
-    for cls, ref in REF_BASE.items():
-        values = [base(b) for b in lot if b["label"] == cls]
-        if len(values) < 5:
+def measure(lot, ctx):
+    """Compute once per lot; only observed points/valid neighbors enter denominators."""
+    result = {}
+    for cls in SIZES:
+        boxes = [b for b in lot if b["label"] == cls]
+        if not boxes:
             continue
-        median = round(statistics.median(values), 3)
-        evidence[f"median_base_{cls.lower()}"] = median
-        evidence[f"n_{cls.lower()}"] = len(values)
-        if abs(median - ref) > 0.25:
-            flag = True
-            evidence[f"ref_{cls.lower()}"] = ref
-    return {"flag": flag, "type": "L-Z" if flag else "L-NONE", "evidence": evidence}
+        row = {"n": len(boxes), "base": statistics.median(map(base, boxes))}
+        row.update({k: statistics.median(b[k] for b in boxes) for k in "lwh"})
+        row["inside"] = sum(all(lo <= b[k] <= hi for k, (lo, hi) in zip("lwh", SIZES[cls])) for b in boxes) / len(boxes)
+        ground, offsets, yaw, counts = [], [], [], []
+        codes = {code: 0 for code in ("E2", "E3", "E6")}
+        for b in boxes:
+            g = ctx.ground_z(b)
+            if g is not None:
+                ground.append(base(b) - g)
+            pts = ctx.points_in(b)
+            counts.append(len(pts))
+            if len(pts) >= 5:
+                dx, dy = np.median(pts[:, :2], axis=0) - [b["x"], b["y"]]
+                r = math.hypot(b["x"], b["y"])
+                offsets.append((float(dx), float(dy), float((dx*b["x"]+dy*b["y"])/r) if r else 0.0,
+                                float((-dx*b["y"]+dy*b["x"])/r) if r else 0.0))
+            cars = [o for o in ctx.neighbors(b, 8) if o["label"] == "Car"]
+            if cars:
+                near = min(cars, key=lambda o: math.hypot(o["x"]-b["x"], o["y"]-b["y"]))
+                yaw.append(abs((b["yaw"]-near["yaw"]+math.pi) % math.tau-math.pi) > 3*math.pi/4)
+            codes["E2"] += g is not None and abs(base(b)-g) > 0.3
+            codes["E3"] += bool(rule_size(b, ctx))
+            codes["E6"] += len(pts) < 5
+        row.update(ground_n=len(ground), xy_n=len(offsets), yaw_n=len(yaw),
+                   points=statistics.median(counts), **{code: n/len(boxes) for code, n in codes.items()})
+        if ground:
+            row["ground"] = statistics.median(ground)
+        if offsets:
+            for i, key in enumerate(("x", "y", "radial", "tangent")):
+                row["offset_"+key] = statistics.median(v[i] for v in offsets)
+                row["positive_"+key] = sum(v[i] > 0 for v in offsets)/len(offsets)
+                row["negative_"+key] = sum(v[i] < 0 for v in offsets)/len(offsets)
+        if yaw:
+            row["yaw_rate"] = sum(yaw)/len(yaw)
+        result[cls] = row
+    return result
 
 
-# Add batch_rule_* for the other lot-level types you planned (L-YAW, L-SIZE, L-XY, ...).
+def other(ctx, cls, key, count="n"):
+    values = [classes[cls][key] for name, classes in ctx.all_stats.items()
+              if name != ctx.name and cls in classes and classes[cls].get(count, 0) >= MIN_BOXES
+              and key in classes[cls]]
+    # Need a majority of the five peer lots; rare classes cannot form a baseline.
+    return statistics.median(values) if len(values) >= 3 else None
+
+
+def assess(ctx, kind):
+    evidence, flagged = {}, []
+    for cls, row in ctx.stats.items():
+        suffix = cls.lower()
+        evidence["n_"+suffix] = row["n"]
+        evidence[suffix] = dict(row)
+        if cls not in ("Car", "Cyclist") or row["n"] < MIN_BOXES:
+            continue
+        hit = False
+        comparisons = {}
+        if kind in ("base", "ground") and cls == "Car":
+            key = kind
+            peer = other(ctx, cls, key, "ground_n" if kind == "ground" else "n")
+            value = row.get(key)
+            comparisons["peer_"+key] = peer
+            if value is not None and peer is not None and (kind != "ground" or row["ground_n"] >= MIN_BOXES):
+                ref = REF_BASE[cls] if kind == "base" else 0
+                hit = abs(value-ref) > 0.25 and abs(value-peer) > 0.2
+                comparisons.update(reference=ref, delta_peer=value-peer)
+                evidence["median_base_"+suffix] = row["base"]
+        elif kind == "size" and cls == "Car":
+            for key in "lwh":
+                peer = other(ctx, cls, key)
+                comparisons["peer_"+key] = peer
+                if peer:
+                    delta = row[key]/peer-1
+                    comparisons["relative_"+key] = delta
+                    hit |= abs(delta) > 0.08
+            peer = other(ctx, cls, "inside")
+            comparisons["peer_inside"] = peer
+            hit |= peer is not None and peer-row["inside"] > 0.25
+        elif kind == "xy" and cls == "Car" and row["xy_n"] >= MIN_BOXES:
+            for axis in ("x", "y"):
+                peer = other(ctx, cls, "offset_"+axis, "xy_n")
+                comparisons["peer_offset_"+axis] = peer
+                if peer is not None:
+                    delta = row["offset_"+axis]-peer
+                    same = row[("positive_" if delta > 0 else "negative_")+axis]
+                    comparisons["delta_"+axis] = delta
+                    comparisons["same_direction_"+axis] = same
+                    hit |= abs(delta) > 0.25 and same >= 0.7
+        elif kind == "yaw" and row["yaw_n"] >= MIN_BOXES:
+            peer = other(ctx, cls, "yaw_rate", "yaw_n")
+            comparisons["peer_yaw_rate"] = peer
+            hit = peer is not None and row["yaw_rate"]-peer >= 0.3
+            comparisons["camera_confirmation_required"] = 2
+        evidence[suffix]["comparison"] = comparisons
+        if hit:
+            flagged.append(cls)
+    evidence["flagged_classes"] = flagged
+    types = {"base": "L-Z", "ground": "L-Z", "size": "L-SIZE", "xy": "L-XY", "yaw": "L-YAW"}
+    return {"flag": bool(flagged), "type": types[kind] if flagged else "L-NONE", "evidence": evidence}
+
+
+def batch_rule_base(lot, ctx):
+    return assess(ctx, "base")
+
+
+def batch_rule_ground(lot, ctx):
+    return assess(ctx, "ground")
+
+
+def batch_rule_size(lot, ctx):
+    return assess(ctx, "size")
+
+
+def batch_rule_xy(lot, ctx):
+    return assess(ctx, "xy")
+
+
+def batch_rule_yaw(lot, ctx):
+    return assess(ctx, "yaw")
+
+
+def batch_rule_box_flags(lot, ctx):
+    evidence = {}
+    for cls, row in ctx.stats.items():
+        evidence["n_"+cls.lower()] = row["n"]
+        evidence[cls.lower()] = {code: {"rate": row[code], "peer": other(ctx, cls, code)}
+                                 for code in ("E2", "E3", "E6")}
+    return {"flag": False, "type": "L-NONE", "evidence": evidence}
 
 
 def read_lot(path):
@@ -177,9 +295,16 @@ def run(lots):
     box_rules = [(n, f) for n, f in globals().items() if n.startswith("rule_") and callable(f)]
     lot_rules = [(n, f) for n, f in globals().items() if n.startswith("batch_rule_") and callable(f)]
     report, flags, table = [], [], []
+    loaded = {}
     for name, (lot_dir, path) in lots.items():
         boxes = read_lot(path)
         ctx = LotContext(lot_dir, boxes)
+        ctx.name = name
+        ctx.stats = measure(boxes, ctx)
+        loaded[name] = (boxes, ctx)
+    all_stats = {name: ctx.stats for name, (_, ctx) in loaded.items()}
+    for name, (boxes, ctx) in loaded.items():
+        ctx.all_stats = all_stats
         for box in boxes:
             for rule_name, rule in box_rules:
                 flags.extend((name, box["frame"], box["box_id"], box["label"], code, rule_name)
@@ -189,9 +314,8 @@ def run(lots):
             result = rule(boxes, ctx)
             if result.get("type") not in LOT_TYPES or not isinstance(result.get("evidence", {}), dict):
                 raise ValueError(f"{rule_name} trả type ngoài {LOT_TYPES} hoặc evidence không phải dict")
-            if result.get("flag"):
-                entries.append({"lot": name, "flag": True, "type": result["type"],
-                                "evidence": result.get("evidence", {}), "rule": rule_name})
+            entries.append({"lot": name, "flag": result["flag"], "type": result["type"],
+                            "evidence": result.get("evidence", {}), "rule": rule_name})
         report.extend(entries or [{"lot": name, "flag": False, "type": "L-NONE", "evidence": {}}])
         table.extend(class_table(name, boxes))
     return report, flags, table
@@ -208,8 +332,10 @@ def main():
         report, flags, table = run(find_lots(args.data, args.fixed))
     except (OSError, ValueError, KeyError) as exc:
         parser.exit(2, f"{exc}\n")
+    args.out.parent.mkdir(parents=True, exist_ok=True)
     args.out.write_text(json.dumps(report, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     if args.flags:
+        args.flags.parent.mkdir(parents=True, exist_ok=True)
         with args.flags.open("w", newline="", encoding="utf-8") as handle:
             writer = csv.writer(handle)
             writer.writerow(("lot", "frame", "box_id", "class", "code", "rule"))

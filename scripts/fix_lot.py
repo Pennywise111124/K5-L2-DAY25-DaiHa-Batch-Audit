@@ -15,6 +15,8 @@ import math
 from pathlib import Path
 import sys
 
+CLASSES = {"Car", "Truck", "Bus", "Cyclist", "Pedestrian"}
+
 
 def parse_refs(values):
     refs = set()
@@ -27,6 +29,13 @@ def parse_refs(values):
 
 
 def fix(doc, args):
+    values = [getattr(args, key) for key in ("dx", "dy", "dz", "dyaw", "scale_l", "scale_w", "scale_h")]
+    if not all(math.isfinite(value) for value in values):
+        raise ValueError("tham số sửa phải là số hữu hạn")
+    if min(args.scale_l, args.scale_w, args.scale_h) <= 0:
+        raise ValueError("hệ số --scale-* phải > 0")
+    if args.cls and args.cls not in CLASSES:
+        raise ValueError(f"class không hợp lệ: {args.cls}")
     only, drop = parse_refs(args.only), parse_refs(args.drop)
     known = {(f, f"p{n}") for f, items in doc["frames"].items() for n in range(1, len(items) + 1)}
     unknown = (only | drop) - known
