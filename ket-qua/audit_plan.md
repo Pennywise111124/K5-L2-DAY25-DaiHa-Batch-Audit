@@ -58,3 +58,6 @@ Cách rút box: lô bị script cảnh báo thì mở 3 box lệch nặng nhất
 ## 5. Thay đổi sau khóa (ghi giờ và lý do)
 
 - thay đổi 15:10: thêm batch_rule_xy_shift (dò dịch box tối đa số điểm, Car và Cyclist) vì quy tắc XY theo tâm điểm Car bỏ sót lo1; quy tắc đáy − mặt đất chạy cả Cyclist vì lo6 Cyclist lệch +0,56 m.
+- thay đổi 16:10: vòng 2 lo5 và vòng 3 lo4 của P4 mở trên máy M4 (tạo lại task D25-DAIHA-lo5 và D25-DAIHA-FIX-lo4) vì máy giữ task gốc đang bận; không đổi box đã chọn.
+- thay đổi 16:20: các lượt còn lại (vòng 2 lo1, lo3; vòng 3 lo6, lo1) do P4 mở trên M4 thay P1/P2 để kịp giờ; nhật ký ghi reviewer=P4. Tổng opened=Y là 22/40.
+- thay đổi 16:40: QC 60 box do P4 chấm trên M4 bằng số liệu point cloud (thay vì chia cho M1–M4), mức `chinh` khi đáy lệch > 0,6 m hoặc box trống.

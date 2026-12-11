@@ -3,15 +3,13 @@
   "lots": {
     "lo1": {
       "flag": true,
-      "type": "L-Z",
-      "scope": "Car",
-      "fix": {
-        "dz": -0.2
-      },
-      "evidence": "median_base_car -1.52 so với -1.74 (n=31); soi 3 box: cả 3 lơ lửng",
+      "type": "L-XY",
+      "scope": "Car, Cyclist, Pedestrian",
+      "fix": {"dx": -0.375, "dy": 0.325},
+      "evidence": "batch_rule_xy_shift: dich chung Car (-0.375, +0.325) m = 0.50 m, diem/box 178 -> 258 (x1.45), Cyclist x1.73 (n_car=141, n_cyclist=69); lo khac x1.00-1.08. Mo 3/3 box (s04f15 p1, s03f49 p7, s05f39 p29) deu thay cum diem lech cung chieu. Sau sua het L-XY; con canh bao L-Z Cyclist bien (+0.21 m), lo4 cung +0.21 m nen la lech chung cua model",
       "verdict": "Release",
-      "root_cause": "model",
-      "opened": 7,
+      "root_cause": "cảm biến",
+      "opened": 5,
       "final_file": "lo1_fixed.json"
     },
     "lo2": {
@@ -19,11 +17,55 @@
       "type": "L-NONE",
       "scope": "",
       "fix": {},
-      "evidence": "không chỉ số nào vượt ngưỡng; soi 5 box ngẫu nhiên: 0 lỗi chính",
+      "evidence": "Script canh bao L-SIZE Car (n=61): chi chieu dai +9.1% (nguong 8%), rong +5.7%, cao +4.3%, trung vi van trong Bang 4.3. Mo 3 Car dai nhat: 0/3 xac nhan box lon hon cum diem. Chua du bang chung loi ca lo nen Hold, khong sua. QC 9 box: 1 E3 (Bus 6.4 m), 1 E2 nhe",
       "verdict": "Hold",
       "root_cause": "quy trình",
-      "opened": 5,
+      "opened": 3,
       "final_file": ""
+    },
+    "lo3": {
+      "flag": false,
+      "type": "L-NONE",
+      "scope": "",
+      "fix": {},
+      "evidence": "Khong chi so nao vuot nguong (n_car=138, day -1.72 m, l/w/h 4.02/1.74/1.50). Mo 2 Car ngau nhien seed DaiHa (s04f59 p12, s03f14 p19): 2/2 dung. QC 11 box: 0 loi chinh",
+      "verdict": "Release",
+      "root_cause": "",
+      "opened": 2,
+      "final_file": ""
+    },
+    "lo4": {
+      "flag": true,
+      "type": "L-SIZE",
+      "scope": "Car",
+      "fix": {"scale_l": 1.16, "scale_w": 1.16, "scale_h": 1.16, "keep_base": true},
+      "evidence": "Car n=135 l/w/h 3.54/1.49/1.27 m, thap hon lo khac 12.3%/14.4%/14.8%, 0% trong Bang 4.3. Mo 3 box vong 2: 2/3 nghi E3. Sau x1.16 giu day: 4.11/1.72/1.48 m, ti le diem trong box 0 -> 0.53, het co. Vong 3 s04f07 p6 khop. QC 10 box: E2 chinh 3/10 (30%, khong vuot 30%)",
+      "verdict": "Release",
+      "root_cause": "quy trình",
+      "opened": 5,
+      "final_file": "lo4_fixed.json"
+    },
+    "lo5": {
+      "flag": false,
+      "type": "L-NONE",
+      "scope": "",
+      "fix": {},
+      "evidence": "Khong chi so nao vuot nguong (n_car=123, day -1.62 m, l/w/h 4.12/1.74/1.50). Mo 2 Car seed DaiHa: s05f19 p3 dung; s04f58 p11 la box ma le E6 (trung xe ego, cach cam bien 1.1 m). QC 11 box: E2 chinh 3/11 (27%)",
+      "verdict": "Release",
+      "root_cause": "",
+      "opened": 2,
+      "final_file": ""
+    },
+    "lo6": {
+      "flag": true,
+      "type": "L-Z",
+      "scope": "Car, Cyclist, Pedestrian",
+      "fix": {"dz": -0.45},
+      "evidence": "Car n=128: trung vi day -1.23 m so voi -1.74 m, day - mat dat +0.52 m; E2 71% so voi 27% lo khac; Cyclist day - dat +0.55 m. Mo 3 box vong 2 deu thay diem duoi day box. Sau dz -0.45: day -1.68 m, day - dat +0.07 m, het co. Vong 3: 2/2 box day cham dat. QC 9 box: E2 chinh 1/9",
+      "verdict": "Release",
+      "root_cause": "cảm biến",
+      "opened": 5,
+      "final_file": "lo6_fixed.json"
     }
   }
 }

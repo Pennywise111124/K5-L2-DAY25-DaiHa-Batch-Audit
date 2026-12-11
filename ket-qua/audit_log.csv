@@ -8,16 +8,16 @@ lo6,s03f57,p5,Car,2,P2,Y,E2,chinh,lot,Y,"CVAT task69 job80 shape111 pp_id615; da
 lo2,s05f28,p4,Car,2,P2,Y,,,,N,CVAT task70 job81 shape115; pp_id rong theo du lieu goc; LWH 4.778/2.070/2.237m; Top/Side/Front khong du co so ket luan phep scale chung; can nguoi kiem lai
 lo2,s01f44,p21,Car,2,P2,Y,,,,N,"CVAT task70 job81 shape45; Top/Side/Front cum diem lech ve mot mat, phan box trong; chua phan biet thieu diem do che khuat voi box lon; chua xac nhan scale chung"
 lo2,s04f12,p19,Car,2,P2,Y,OK,,,N,CVAT task70 job81 shape108; LWH 4.911/2.368/2.004m; cum diem nhin thay nam chu yeu trong box; chua xac nhan loi scale chung; giu nguyen cho nguoi kiem lai
-lo1,s04f15,p1,Car,2,P1,N,,,,,pp_id 64; xem view tren: box truot khoi cum diem ~0.5 m cung mot phia?
-lo1,s03f49,p7,Cyclist,2,P1,N,,,,,pp_id 823; xem view tren
-lo1,s05f39,p29,Car,2,P1,N,,,,,pp_id 650; xem view tren
-lo3,s04f59,p12,Car,2,P2,N,,,,,pp_id 520; ngau nhien seed DaiHa; dung thi OK
-lo3,s03f14,p19,Car,2,P2,N,,,,,pp_id 224; ngau nhien seed DaiHa
-lo5,s05f19,p3,Car,2,P4,N,,,,,pp_id 827; ngau nhien seed DaiHa
-lo5,s04f58,p11,Car,2,P4,N,,,,,pp_id 687; ngau nhien seed DaiHa
-lo4,s02f06,p16,Car,3,P4,N,,,,,pp_id 860; xac minh tren task co lo4_fixed
-lo4,s04f07,p6,Car,3,P4,N,,,,,xac minh tren task co lo4_fixed
-lo6,s01f56,p11,Car,3,P1,N,,,,,pp_id 573; xac minh tren task co lo6_fixed
-lo6,s03f57,p16,Car,3,P1,N,,,,,pp_id 261; xac minh tren task co lo6_fixed
-lo1,s04f15,p22,Car,3,P2,N,,,,,pp_id 72; xac minh tren task co lo1_fixed
-lo1,s01f59,p25,Cyclist,3,P2,N,,,,,pp_id 373; xac minh tren task co lo1_fixed
+lo1,s04f15,p1,Car,2,P4,Y,E1,chinh,lot,Y,"pp_id 64; mo tren M4 (task CVAT tao lai tren may P4); Top/Side/Front: cum diem lech ra ngoai canh box cung mot phia ~0.5 m; dich (-0.375,+0.325) lam diem trong box 894 -> 2775"
+lo1,s03f49,p7,Cyclist,2,P4,Y,E1,chinh,lot,Y,pp_id 823 Cyclist; mo tren M4 (task CVAT tao lai tren may P4); Top: diem nam ngoai canh tren cua box; dich chung: 158 -> 450 diem
+lo1,s05f39,p29,Car,2,P4,Y,E1,chinh,lot,Y,pp_id 650; mo tren M4 (task CVAT tao lai tren may P4); Top/Side: diem tran khoi canh box cung chieu; dich chung: 139 -> 843 diem
+lo3,s04f59,p12,Car,2,P4,Y,OK,,,N,"pp_id 520; mo tren M4 (task CVAT tao lai tren may P4); ngau nhien seed DaiHa; box om tron xe, 3191 diem; dung"
+lo3,s03f14,p19,Car,2,P4,Y,OK,,,N,"pp_id 224; mo tren M4 (task CVAT tao lai tren may P4); ngau nhien seed DaiHa; xe cao 1.81 m (SUV/van), 5125 diem trong box; dung"
+lo5,s05f19,p3,Car,2,P4,Y,OK,,,N,"pp_id 827; task32 job35; Top/Side/Front: diem lap day box (436 diem), day -1.72 m vs mat dat -1.75 m; cam01 thay xe; dung"
+lo5,s04f58,p11,Car,2,P4,Y,E6,chinh,box,N,"pp_id 687 score 0.43; tam cach cam bien 1.1 m (trung xe ego); 311 diem nam phang z -0.80..-0.95, Side chi la mot vet ngang, khong co hinh xe; cam01 chi thay nap capo; box ma le, khong phai loi ca lo"
+lo4,s02f06,p16,Car,3,P4,Y,E6,chinh,box,N,"pp_id 860 score 0.48; xem tren task33 (lo4_fixed); box gan nhu trong, chi vai diem o mot dau; day -0.91 m cao hon vanh dat -1.86 m ~0.95 m; nghi box ma, khong lien quan phep scale"
+lo4,s04f07,p6,Car,3,P4,Y,E2,nhe,box,N,pp_id 156; task33 (lo4_fixed); sau scale x1.16 box 4.71/1.83/1.49 om tron profile xe o Side/Top (4404 diem) -> phep scale dung; day cao hon vach dat ~0.3 m
+lo6,s01f56,p11,Car,3,P4,Y,OK,,,N,"pp_id 573; mo tren M4 (task CVAT tao lai tren may P4); tren task37 (lo6_fixed); day box cham vach dat (day-dat +0.03 m), 1362 diem"
+lo6,s03f57,p16,Car,3,P4,Y,OK,,,N,"pp_id 261; mo tren M4 (task CVAT tao lai tren may P4); tren task37 (lo6_fixed); day-dat +0.08 m, diem trong box"
+lo1,s04f15,p22,Car,3,P4,Y,OK,,,N,pp_id 72; mo tren M4 (task CVAT tao lai tren may P4); tren task36 (lo1_fixed); sau dich diem nam gon trong box (929 diem)
+lo1,s01f59,p25,Cyclist,3,P4,Y,E2,nhe,box,N,"pp_id 373 Cyclist; mo tren M4 (task CVAT tao lai tren may P4); tren task36 (lo1_fixed); XY khop (158 diem) nhung day cao hon dat ~0.55 m, diem thua o 18 m; loi le"
