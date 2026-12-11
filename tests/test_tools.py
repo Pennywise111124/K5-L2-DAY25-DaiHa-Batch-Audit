@@ -15,7 +15,7 @@ import numpy as np
 
 ROOT = Path(__file__).resolve().parents[1]
 SCRIPTS = ROOT / "scripts"
-FRAMES = ("s01f00", "s01f20", "s02f00", "s02f20")
+FRAMES = ("s01f00", "s01f10", "s01f20", "s02f00", "s02f10", "s02f20")
 CAR_X = (10.0, 20.0, -12.0)
 AUDIT_FIELDS = "lot,frame,box_id,class,pass,reviewer,opened,code,level,scope,fixed,note".split(",")
 
@@ -62,7 +62,10 @@ class ToolTest(unittest.TestCase):
     def batch(self, out, fixed=None):
         args = [ROOT / "src" / "batch_checks.py", self.data, "--out", out, "--flags", self.tmp / "flags.csv"]
         run(*args, *(["--fixed", fixed] if fixed else []))
-        return {e["lot"]: e for e in json.loads(out.read_text(encoding="utf-8"))}
+        entries = json.loads(out.read_text(encoding="utf-8"))
+        return {name: next((e for e in entries if e["lot"] == name and e["flag"]),
+                           next(e for e in entries if e["lot"] == name))
+                for name in {e["lot"] for e in entries}}
 
     def test_starter_flags_only_the_lifted_lot(self):
         report = self.batch(self.tmp / "report.json")
