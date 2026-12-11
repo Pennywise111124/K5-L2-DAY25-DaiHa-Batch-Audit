@@ -35,3 +35,6 @@ git status --short
 ```
 
 Mọi người báo kết quả mở box/phép sửa cho người giữ vai P3 cập nhật audit_log.csv và fix_log.csv. Chưa nhận được tệp đính kèm mới trong tin phân công; không ghi đè nhật ký hiện có bằng mẫu trống.
+
+
+Đã đồng bộ main có batch_rule_xy_shift của P1. Báo cáo gốc có lo1 L-XY; hiện chưa có lo1_fixed.json trong ket-qua nên báo cáo sau sửa vẫn cảnh báo lo1 cùng lo2. Chỉ lo4/lo6 đã được chuẩn bị bản sửa mới; không hiểu nhầm toàn bộ 6 lô đã hết cờ.

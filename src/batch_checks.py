@@ -39,6 +39,14 @@ REF_BASE = {"Car": -1.74, "Truck": -1.65, "Bus": -1.73, "Cyclist": -1.56, "Pedes
 LOT_TYPES = ("L-YAW", "L-SIZE", "L-Z", "L-XY", "L-OTHER", "L-NONE")
 MAX_RANGE = 50.0
 MIN_BOXES = 15
+# L-XY by search: the common (dx, dy) that puts the most LiDAR points inside a class's boxes.
+# The raw centroid offset is biased toward the sensor (only the near face is seen), so the
+# search compares the box with the point cloud instead. A clean lot peaks at (0, 0).
+SHIFT_CLASSES = ("Car", "Cyclist")
+SHIFT_COARSE = np.round(np.arange(-0.6, 0.6001, 0.1), 3)
+SHIFT_FINE = np.round(np.arange(-0.1, 0.1001, 0.025), 3)
+SHIFT_MIN_M = 0.25      # shift worth a lot-level fix (rubric tolerance is 0.15 m)
+SHIFT_MIN_GAIN = 1.30   # mean points per box must rise by 30 % at the best shift
 
 
 class LotContext:
@@ -109,6 +117,42 @@ def rule_points(box, ctx):
 
 # ---- Lot rules. Each returns {"flag", "type", "evidence"}. ----
 
+def shift_search(boxes, ctx):
+    """Grid-search one (dx, dy) for every box of a class; return the shift and the gain in points.
+
+    Moving each box by (dx, dy) is scored by the mean number of points that fall in its footprint
+    (z band unchanged). Coarse 0.1 m grid over +-0.6 m, then 0.025 m around the best cell.
+    """
+    local = []
+    for b in boxes:
+        pts = ctx.points(b["frame"])
+        reach = math.hypot(b["l"], b["w"]) / 2 + 0.9
+        near = pts[(np.abs(pts[:, 0] - b["x"]) <= reach) & (np.abs(pts[:, 1] - b["y"]) <= reach)
+                   & (np.abs(pts[:, 2] - b["z"]) <= b["h"] / 2)]
+        local.append((near[:, 0] - b["x"], near[:, 1] - b["y"],
+                      math.cos(b["yaw"]), math.sin(b["yaw"]), b["l"] / 2, b["w"] / 2))
+    if not local:
+        return None
+
+    def score(dx, dy):
+        total = 0
+        for px, py, c, s, half_l, half_w in local:
+            qx, qy = px - dx, py - dy
+            total += np.count_nonzero((np.abs(c * qx + s * qy) <= half_l) & (np.abs(-s * qx + c * qy) <= half_w))
+        return total / len(local)
+
+    start = score(0.0, 0.0)
+    best = max(((score(dx, dy), dx, dy) for dx in SHIFT_COARSE for dy in SHIFT_COARSE),
+               key=lambda item: (item[0], -math.hypot(item[1], item[2])))
+    _, cx, cy = best
+    best = max(((score(cx + fx, cy + fy), cx + fx, cy + fy) for fx in SHIFT_FINE for fy in SHIFT_FINE),
+               key=lambda item: (item[0], -math.hypot(item[1], item[2])))
+    points, dx, dy = best
+    return {"shift_dx": round(float(dx), 3), "shift_dy": round(float(dy), 3),
+            "shift_m": round(math.hypot(dx, dy), 3), "shift_points_before": round(start, 1),
+            "shift_points_after": round(points, 1), "shift_gain": round(points / start, 3) if start else None}
+
+
 def measure(lot, ctx):
     """Compute once per lot; only observed points/valid neighbors enter denominators."""
     result = {}
@@ -150,6 +194,10 @@ def measure(lot, ctx):
                 row["negative_"+key] = sum(v[i] < 0 for v in offsets)/len(offsets)
         if yaw:
             row["yaw_rate"] = sum(yaw)/len(yaw)
+        if cls in SHIFT_CLASSES and len(boxes) >= MIN_BOXES:
+            found = shift_search(boxes, ctx)
+            if found:
+                row.update(found)
         result[cls] = row
     return result
 
@@ -172,7 +220,8 @@ def assess(ctx, kind):
             continue
         hit = False
         comparisons = {}
-        if kind in ("base", "ground") and (cls == "Car" or kind == "ground"):
+        if (kind == "base" and cls == "Car") or kind == "ground":
+            # Cyclist base varies by scene (kerb, bike lane), so Cyclist uses only base - ground.
             key = kind
             peer = other(ctx, cls, key, "ground_n" if kind == "ground" else "n")
             value = row.get(key)
@@ -203,6 +252,12 @@ def assess(ctx, kind):
                     comparisons["delta_"+axis] = delta
                     comparisons["same_direction_"+axis] = same
                     hit |= abs(delta) > 0.25 and same >= 0.7
+        elif kind == "xy_shift" and row.get("shift_m") is not None:
+            peer = other(ctx, cls, "shift_m")
+            comparisons.update(peer_shift_m=peer, suggested_fix={"dx": row["shift_dx"], "dy": row["shift_dy"]})
+            gain = row.get("shift_gain") or 0
+            hit = (row["shift_m"] >= SHIFT_MIN_M and gain >= SHIFT_MIN_GAIN
+                   and (peer is None or row["shift_m"] - peer >= 0.2))
         elif kind == "yaw" and row["yaw_n"] >= MIN_BOXES:
             peer = other(ctx, cls, "yaw_rate", "yaw_n")
             comparisons["peer_yaw_rate"] = peer
@@ -212,7 +267,7 @@ def assess(ctx, kind):
         if hit:
             flagged.append(cls)
     evidence["flagged_classes"] = flagged
-    types = {"base": "L-Z", "ground": "L-Z", "size": "L-SIZE", "xy": "L-XY", "yaw": "L-YAW"}
+    types = {"base": "L-Z", "ground": "L-Z", "size": "L-SIZE", "xy": "L-XY", "xy_shift": "L-XY", "yaw": "L-YAW"}
     return {"flag": bool(flagged), "type": types[kind] if flagged else "L-NONE", "evidence": evidence}
 
 
@@ -230,6 +285,10 @@ def batch_rule_size(lot, ctx):
 
 def batch_rule_xy(lot, ctx):
     return assess(ctx, "xy")
+
+
+def batch_rule_xy_shift(lot, ctx):
+    return assess(ctx, "xy_shift")
 
 
 def batch_rule_yaw(lot, ctx):

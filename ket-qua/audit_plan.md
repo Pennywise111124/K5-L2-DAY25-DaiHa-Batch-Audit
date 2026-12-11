@@ -57,4 +57,4 @@ Cách rút box: lô bị script cảnh báo thì mở 3 box lệch nặng nhất
 
 ## 5. Thay đổi sau khóa (ghi giờ và lý do)
 
--
+- thay đổi 15:10: thêm batch_rule_xy_shift (dò dịch box tối đa số điểm, Car và Cyclist) vì quy tắc XY theo tâm điểm Car bỏ sót lo1; quy tắc đáy − mặt đất chạy cả Cyclist vì lo6 Cyclist lệch +0,56 m.

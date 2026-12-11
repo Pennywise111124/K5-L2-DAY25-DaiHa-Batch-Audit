@@ -57,3 +57,8 @@ Người dùng chưa cung cấp số lượt mở lại cụ thể. Nhật ký h
 ## Cập nhật chỉ dẫn mới — thay thế tham số cũ
 
 Đã chuẩn bị lại lo4 chỉ Car ×1,16 keep-base và lo6 mọi class dz=−0,45 m từ dữ liệu gốc. Bản cũ không còn là bản đang dùng. Báo cáo sau sửa mới có 403 cặp box–mã; chỉ lo2 còn L-SIZE. Chưa mở thêm box ở vòng 1 và chưa kiểm pass 3 trên các bản mới; toàn bộ nhận xét CVAT trong bảng trên là bản gốc, không phải xác minh bản sửa mới. Lịch sử fix_log được giữ, 2 dòng mới ghi rõ thay thế từ nguồn gốc.
+
+
+## Đồng bộ main của nhóm
+
+Đã tích hợp luật batch_rule_xy_shift và báo cáo mới của P1 (commit e2081e8). Báo cáo gốc hiện có thêm lo1 L-XY. Báo cáo sau sửa hiện tại vẫn có lo1 L-XY và lo2 L-SIZE; lo4/lo6 hết cờ tương ứng. Chưa sửa lo1 vì chưa có xác nhận/phép sửa của lô này trong phạm vi công việc hiện tại. Mọi câu trước đây nói chỉ lo2 còn cờ được thay thế bởi cập nhật này.
