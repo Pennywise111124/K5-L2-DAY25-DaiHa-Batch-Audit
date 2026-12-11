@@ -175,8 +175,13 @@
         "positive_tangent": 0.5230769230769231,
         "negative_tangent": 0.47692307692307695,
         "yaw_rate": 0.2571428571428571,
-        "comparison": {}
+        "comparison": {
+          "peer_ground": 0.11612130718231206,
+          "reference": 0,
+          "delta_peer": 0.09279117679595938
+        }
       },
+      "median_base_cyclist": -1.18295,
       "n_pedestrian": 9,
       "pedestrian": {
         "n": 9,
@@ -882,8 +887,13 @@
         "positive_tangent": 0.4666666666666667,
         "negative_tangent": 0.5333333333333333,
         "yaw_rate": 0.0,
-        "comparison": {}
+        "comparison": {
+          "peer_ground": 0.20891248397827145,
+          "reference": 0,
+          "delta_peer": -0.09279117679595938
+        }
       },
+      "median_base_cyclist": -1.4419749999999998,
       "n_pedestrian": 13,
       "pedestrian": {
         "n": 13,
@@ -1677,8 +1687,13 @@
         "positive_tangent": 0.4473684210526316,
         "negative_tangent": 0.5526315789473685,
         "yaw_rate": 0.4117647058823529,
-        "comparison": {}
+        "comparison": {
+          "peer_ground": 0.20891248397827145,
+          "reference": 0,
+          "delta_peer": -0.14439885673522945
+        }
       },
+      "median_base_cyclist": -1.54595,
       "n_pedestrian": 7,
       "pedestrian": {
         "n": 7,
@@ -2266,8 +2281,13 @@
         "positive_tangent": 0.4666666666666667,
         "negative_tangent": 0.5333333333333333,
         "yaw_rate": 0.2,
-        "comparison": {}
+        "comparison": {
+          "peer_ground": 0.11612130718231206,
+          "reference": 0,
+          "delta_peer": 0.09641508522033693
+        }
       },
+      "median_base_cyclist": -1.1388500000000001,
       "n_pedestrian": 5,
       "pedestrian": {
         "n": 5,
@@ -2857,8 +2877,13 @@
         "positive_tangent": 0.3469387755102041,
         "negative_tangent": 0.6530612244897959,
         "yaw_rate": 0.13043478260869565,
-        "comparison": {}
+        "comparison": {
+          "peer_ground": 0.20891248397827145,
+          "reference": 0,
+          "delta_peer": -0.18245297508239755
+        }
       },
+      "median_base_cyclist": -1.5827499999999999,
       "n_pedestrian": 10,
       "pedestrian": {
         "n": 10,
@@ -3448,8 +3473,13 @@
         "positive_tangent": 0.4576271186440678,
         "negative_tangent": 0.5423728813559322,
         "yaw_rate": 0.37037037037037035,
-        "comparison": {}
+        "comparison": {
+          "peer_ground": 0.11612130718231206,
+          "reference": 0,
+          "delta_peer": 0.4385473170280456
+        }
       },
+      "median_base_cyclist": -0.88985,
       "n_pedestrian": 5,
       "pedestrian": {
         "n": 5,
@@ -3481,7 +3511,8 @@
         "yaw_rate": 0.25
       },
       "flagged_classes": [
-        "Car"
+        "Car",
+        "Cyclist"
       ]
     },
     "rule": "batch_rule_ground"

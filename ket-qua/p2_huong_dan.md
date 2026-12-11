@@ -1,50 +1,37 @@
-# P2 · DaiHa · Hướng dẫn chạy và bàn giao
+# P2 · DaiHa · Lệnh hiện tại
 
-Môi trường Python 3.12 và thư viện đã cài trong `.venv/`. PowerShell chạy trực tiếp interpreter dưới đây, không cần kích hoạt venv. Dữ liệu đủ 6 lô nằm trong `data/`; gói mã hóa và bản sửa thử ở `local/`, đã được gitignore.
+## Vòng 1
 
-## Đo bản gốc
+Chỉ đọc ket-qua/batch_report.json và script_note.md. Phiếu vòng 1 ở ngay-25/phieu-ca-nhan.md đã ghi lo3/lo4 (P2) và lo5 (kiêm P3). Không mở thêm box trong bước này. Nhật ký cũ giữ nguyên; số lượt người dùng mở lại chưa được cung cấp.
+
+## Đo dữ liệu gốc
 
 ```powershell
 .\.venv\Scripts\python.exe -X utf8 src/batch_checks.py data --out ket-qua/batch_report.json --flags ket-qua/flags.csv
 .\.venv\Scripts\python.exe -X utf8 scripts/summarize_flags.py data ket-qua/flags.csv --out ket-qua/p2_flags_summary.md
-.\.venv\Scripts\python.exe -X utf8 -m labkit --checkpoint script
 ```
 
-Checkpoint script còn kiểm tra `audit_plan.md` của P1. Nếu thiếu thì P1 phải hoàn tất; không tạo kế hoạch giả để vượt kiểm tra.
+## Tham số theo chỉ dẫn mới
 
-## Các bản thử đang có
-
-- `local/lo4_fixed.json`: Car ×1,15 cho dài/rộng/cao, giữ đáy.
-- `local/lo6_fixed.json`: Car dz=−0,50 m.
-- `local/batch_report_thu_sua.json`, `local/flags_thu_sua.csv`: kết quả đo bản thử.
-- lo2: không có bản sửa thử; cần xác minh cảnh báo kích thước trước.
-
-Các file này chỉ là nháp. Sau khi nhóm xác nhận ≥2/3 box cùng lỗi và tham số đúng phạm vi, mới chạy lại phép sửa vào `ket-qua/lo<n>_fixed.json`. Nếu tham số đã dùng ở CVAT khác bản thử thì không chép nguyên bản thử. Ghi nhật ký sửa thực tế theo nhiệm vụ P3.
-
-Ví dụ lệnh sửa, chỉ dùng khi đã xác nhận:
+File đã chuẩn bị trong ket-qua nhưng chưa qua xác minh pass 3. Các lệnh tái tạo dưới đây luôn lấy prelabel gốc, không lấy file đã sửa để tránh cộng dồn. Nếu đầu ra đã có thì công cụ dừng; chỉ thêm --force khi chủ động thay bản hiện tại.
 
 ```powershell
-.\.venv\Scripts\python.exe -X utf8 scripts/fix_lot.py data/lo4/prelabel.json --out ket-qua/lo4_fixed.json --class Car --scale-l 1.15 --scale-w 1.15 --scale-h 1.15 --keep-base
-.\.venv\Scripts\python.exe -X utf8 scripts/fix_lot.py data/lo6/prelabel.json --out ket-qua/lo6_fixed.json --class Car --dz -0.50
-```
-
-Không tự ghi đè file đã có; `--force` chỉ dùng khi chủ động thay bản sửa. Yaw tính bằng radian. Khi đổi chiều cao dùng `--keep-base` nếu cần giữ đáy. Công cụ giữ metadata và `pp_id`; chỉ xóa box mới thay vị trí `p<n>` của các box sau đó.
-
-## Đo sau khi chốt sửa
-
-```powershell
+.\.venv\Scripts\python.exe -X utf8 scripts/fix_lot.py data/lo4/prelabel.json --out ket-qua/lo4_fixed.json --class Car --scale-l 1.16 --scale-w 1.16 --scale-h 1.16 --keep-base
+.\.venv\Scripts\python.exe -X utf8 scripts/fix_lot.py data/lo6/prelabel.json --out ket-qua/lo6_fixed.json --dz -0.45
 .\.venv\Scripts\python.exe -X utf8 src/batch_checks.py data --fixed ket-qua --out ket-qua/batch_report_sau_sua.json --flags local/flags_sau_sua.csv
-.\.venv\Scripts\python.exe -X utf8 scripts/summarize_flags.py data local/flags_sau_sua.csv --fixed ket-qua --out local/p2_flags_sau_sua.md
 ```
 
-Giữ `ket-qua/flags.csv` là bản gốc để đối chiếu trước/sau. Chỉ chạy QC khi mọi bản sửa đã chốt; việc rút mẫu và đánh giá QC thuộc P4.
+Lo4 chỉ sửa Car. Lo6 không truyền --class nên dịch mọi class. Bản local/lo4_fixed.json và local/lo6_fixed.json cũ chỉ là lịch sử thử, không phải bản hiện tại. Lo2 giữ nguyên, cảnh báo chưa được kết luận là lỗi cả lô.
 
-## Kiểm thử và nộp mã
+## Còn phải xác minh
+
+Không ghi rechecked=Y khi chưa mở 2 box khác/lô trên task chứa bản sửa mới. Task gốc lo4 #68, lo6 #69, lo2 #70 hiện giữ prelabel gốc, không tự đổi thành bản sửa. QC chỉ rút sau khi chốt các bản sửa; P1 phụ trách quyết định lô và tag khóa/nộp. Chưa thực hiện model_defect_report hoặc tickets P3 trong phần vòng 1 này.
 
 ```powershell
 $env:PYTHONUTF8='1'
 .\.venv\Scripts\python.exe -m pytest -q
+.\.venv\Scripts\python.exe -X utf8 -m labkit --checkpoint audit
 git status --short
 ```
 
-Phần P2 được bàn giao qua nhánh riêng và pull request vào main. P1 phụ trách các mốc tag khóa/nộp bài. Chưa tạo nhật ký mở box, phiếu lỗi hoặc báo cáo P3.
+Mọi người báo kết quả mở box/phép sửa cho người giữ vai P3 cập nhật audit_log.csv và fix_log.csv. Chưa nhận được tệp đính kèm mới trong tin phân công; không ghi đè nhật ký hiện có bằng mẫu trống.

@@ -172,7 +172,7 @@ def assess(ctx, kind):
             continue
         hit = False
         comparisons = {}
-        if kind in ("base", "ground") and cls == "Car":
+        if kind in ("base", "ground") and (cls == "Car" or kind == "ground"):
             key = kind
             peer = other(ctx, cls, key, "ground_n" if kind == "ground" else "n")
             value = row.get(key)
